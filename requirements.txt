@@ -1,0 +1,16 @@
+# Data cleaning
+pandas
+pyyaml
+gspread
+
+# AI training + route optimization
+numpy
+scikit-learn
+joblib
+
+# AI service (Capstone II)
+fastapi
+uvicorn
+
+# Tests
+pytest

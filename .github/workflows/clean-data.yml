@@ -1,0 +1,29 @@
+name: Clean places data
+
+# Run by hand from the Actions tab. To run every night, remove the # from the two schedule lines.
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "0 17 * * *"   # 00:00 Cambodia time
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Write the service account key
+        run: |
+          mkdir -p secrets
+          echo '${{ secrets.GSHEET_SERVICE_ACCOUNT_JSON }}' > secrets/service_account.json
+      - run: python run_pipeline.py --sheet --write-issues-tab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cleaning-report
+          path: |
+            data/reports/
+            data/clean/

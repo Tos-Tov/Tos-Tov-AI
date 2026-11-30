@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets - never commit
+secrets/*
+!secrets/.gitkeep
+.env
+*.env
+
+# Data - master copy is the Google Sheet, snapshots live in Drive
+data/**
+!data/**/
+!data/**/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Trained models ARE committed (small files): ml/models/*.joblib

@@ -1,0 +1,117 @@
+# Tos Tov data cleaning rules.
+# Change rules here, not in the Python code. Run the pipeline again after any change.
+
+# Sheet header -> name used everywhere else. Left side must match row 1 of the sheet
+# after spaces are trimmed (the blank ID header " " becomes "").
+column_map:
+  "": place_id
+  "ID": place_id
+  "id": place_id
+  name_kh: name_km
+  description_kh: description_km
+  "price_local _min": price_local_min
+  vibe: vibes
+
+# Columns a place must have filled in (missing = error).
+required: [place_id, name_en, name_km, category, province, latitude, longitude,
+           description_en, status, collected_by, price_foreigner_min, price_foreigner_max,
+           price_unit, vibes, landmark_tier]
+
+# Text columns that must not be just a number (catches values typed in the wrong column).
+text_columns: [name_en, name_km, description_en, description_km]
+
+price_columns: [price_local_min, price_local_max, price_foreigner_min, price_foreigner_max]
+
+categories:
+  Attraction: [attraction, attractions]
+  Restaurant or cafe: [restaurant or cafe, restaurant, cafe, restaurant/cafe, dining]
+  Hotel: [hotel, hotels, accommodation, resort]
+
+price_units:
+  Per person: [per person, /person, person, pp]
+  Per room: [per room, /room, room, per night]
+
+# Which unit each category should use (wrong unit = warning).
+unit_for_category:
+  Attraction: Per person
+  Restaurant or cafe: Per person
+  Hotel: Per room
+
+statuses:
+  Accepted: [accepted, accept, approved]
+  Draft: [draft]
+  Rejected: [rejected, reject]
+
+# Rough box around each province: [min_lat, max_lat, min_lon, max_lon].
+provinces:
+  Phnom Penh:     {aliases: [phnom penh, pp], box: [11.35, 11.80, 104.70, 105.05]}
+  Siem Reap:      {aliases: [siem reap, siemreap], box: [12.90, 14.30, 103.30, 104.60]}
+  Battambang:     {aliases: [battambang, battam bang], box: [12.40, 13.60, 102.30, 103.80]}
+  Kampot:         {aliases: [kampot], box: [9.80, 11.20, 103.70, 104.70]}
+  Preah Sihanouk: {aliases: [preah sihanouk, sihanoukville, sihanouk], box: [10.30, 10.95, 103.15, 103.95]}
+  Koh Kong:       {aliases: [koh kong, kohkong], box: [10.85, 12.40, 102.30, 103.95]}
+
+# The 10 vibes. vibe_id = position in this list (matches the vibes tab).
+vibes: [Nature, Peaceful, Lively, Adventurous, Cultural, Cozy, Romantic, Scenic, Beach, Foodie]
+
+# Old or alternative vibe names -> one of the 10 vibes. TEAM DECISION: change if needed.
+vibe_map:
+  historical: Cultural
+  historic: Cultural
+  history: Cultural
+  relaxing: Peaceful
+  relax: Peaceful
+  calm: Peaceful
+  adventure: Adventurous
+  food: Foodie
+  romance: Romantic
+
+checks:
+  # Verified = Yes needs this many sources, and not only the generic ones below.
+  min_sources: 2
+  generic_sources: [google maps, google map, google search, openstreetmap, social media,
+                    facebook, tiktok, instagram]
+  # Price range is "wide" when max > min * this ratio (and max - min > wide_range_min_gap).
+  wide_range_ratio: 3
+  wide_range_min_gap: 5
+  # Two places of the same category closer than this are possible duplicates.
+  duplicate_distance_m: 30
+  # Outliers: value > Q3 + iqr_k * IQR inside the same province (and category for prices).
+  iqr_k: 3
+  min_group_size: 5
+
+# Error = blocks export. Warning = needs a human look, does not block export.
+severity:
+  missing_value: error
+  duplicate_id: error
+  text_looks_numeric: error
+  invalid_category: error
+  invalid_province: error
+  invalid_unit: error
+  invalid_status: error
+  bad_coordinate: error
+  outside_province: error
+  price_not_number: error
+  negative_price: error
+  price_min_above_max: error
+  invalid_vibe: error
+  invalid_landmark_tier: error
+  duplicate_name: error
+  unit_category_mismatch: warning
+  duplicate_location: warning
+  wide_price_range: warning
+  weak_sources: warning
+  price_outlier: warning
+  location_outlier: warning
+
+# A province is "ready for the AI" when it has at least this many clean places.
+ai_province_minimum:
+  Attraction: 20
+  Restaurant or cafe: 15
+  Hotel: 6
+
+# Columns written to data/clean/places_clean.csv (in this order).
+export_columns: [place_id, name_en, name_km, category, province, latitude, longitude,
+                 description_en, description_km, price_local_min, price_local_max,
+                 price_foreigner_min, price_foreigner_max, price_unit, vibes,
+                 landmark_tier, visit_duration_min, sources, verified, collected_by]

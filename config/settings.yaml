@@ -1,0 +1,10 @@
+# Where the data lives. Change these if the sheet or tab names change.
+sheet_id: 18gOr80fQUmbCe3bWEa9eZo5mHTyZA6WbtWxBP_YRQ0I
+places_worksheet: merge_all_places
+issues_worksheet: Issues
+service_account_file: secrets/service_account.json
+
+# Output folders (relative to the repo root).
+raw_dir: data/raw
+clean_dir: data/clean
+reports_dir: data/reports
